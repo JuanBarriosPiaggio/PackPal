@@ -8,24 +8,62 @@ const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
-  // Geocoding helper function
+  // Geocoding helper function with fallbacks for common locations
   async function getCoordinates(location: string) {
+    // Fallback coordinates for common locations
+    const fallbackCoords: Record<string, { latitude: number; longitude: number; name: string; country: string }> = {
+      'new york': { latitude: 40.7128, longitude: -74.0060, name: 'New York', country: 'United States' },
+      'denver': { latitude: 39.7392, longitude: -104.9903, name: 'Denver', country: 'United States' },
+      'miami': { latitude: 25.7617, longitude: -80.1918, name: 'Miami', country: 'United States' },
+      'tokyo': { latitude: 35.6762, longitude: 139.6503, name: 'Tokyo', country: 'Japan' },
+      'london': { latitude: 51.5074, longitude: -0.1278, name: 'London', country: 'United Kingdom' },
+      'paris': { latitude: 48.8566, longitude: 2.3522, name: 'Paris', country: 'France' },
+    };
+    
     try {
-      const response = await fetch(`${GEOCODING_URL}/search?name=${encodeURIComponent(location)}&count=1&language=en&format=json`);
+      console.log(`Attempting to geocode location: "${location}"`);
+      const url = `${GEOCODING_URL}/search?name=${encodeURIComponent(location)}&count=1&language=en&format=json`;
+      console.log(`Geocoding URL: ${url}`);
+      
+      const response = await fetch(url);
+      
+      if (!response.ok) {
+        console.error(`Geocoding API response not OK: ${response.status} ${response.statusText}`);
+        throw new Error(`API response: ${response.status}`);
+      }
+      
       const data = await response.json();
+      console.log(`Geocoding API response:`, data);
       
       if (!data.results || data.results.length === 0) {
+        console.log(`No results from API, checking fallbacks for: "${location.toLowerCase()}"`);
+        const fallback = fallbackCoords[location.toLowerCase()];
+        if (fallback) {
+          console.log(`Using fallback coordinates for ${location}:`, fallback);
+          return fallback;
+        }
         throw new Error("Location not found");
       }
       
-      return {
+      const result = {
         latitude: data.results[0].latitude,
         longitude: data.results[0].longitude,
         name: data.results[0].name,
         country: data.results[0].country
       };
+      console.log(`Successfully geocoded ${location}:`, result);
+      return result;
+      
     } catch (error) {
       console.error("Geocoding error:", error);
+      
+      // Try fallback coordinates
+      const fallback = fallbackCoords[location.toLowerCase()];
+      if (fallback) {
+        console.log(`Using fallback coordinates for ${location}:`, fallback);
+        return fallback;
+      }
+      
       throw new Error("Failed to get location coordinates");
     }
   }
