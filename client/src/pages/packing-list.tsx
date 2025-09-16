@@ -68,7 +68,7 @@ export default function PackingListPage() {
   };
 
   return (
-    <div className="bg-background text-foreground min-h-screen">
+    <div className="bg-background text-foreground min-h-screen flex flex-col">
       {/* Dynamic SEO Head */}
       <SEOHead
         title={dynamicSEO.title}
@@ -114,7 +114,7 @@ export default function PackingListPage() {
         </div>
       </header>
 
-      <main className="max-w-4xl mx-auto px-4 py-8">
+      <main className="flex-grow max-w-4xl mx-auto px-4 py-8 w-full">
         {/* Trip Form */}
         <PackingForm 
           onSubmit={handleFormSubmit}
@@ -153,9 +153,10 @@ export default function PackingListPage() {
         )}
       </main>
 
-      <footer className="bg-card border-t border-border mt-12">
-        <div className="max-w-4xl mx-auto px-4 py-8 text-center">
-          <p className="text-muted-foreground">
+      {/* Sticky Footer */}
+      <footer className="bg-card border-t border-border mt-auto">
+        <div className="max-w-4xl mx-auto px-4 py-4 text-center">
+          <p className="text-muted-foreground text-sm">
             © 2024 Pack4Trip.com - Smart Packing Lists for Every Destination. Weather data provided by Open-Meteo API.
           </p>
         </div>
