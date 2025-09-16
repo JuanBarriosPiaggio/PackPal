@@ -88,28 +88,6 @@ export default function PackingListPage() {
             <p className="text-muted-foreground text-lg" data-testid="main-description">
               Smart packing lists for every destination - Pack smarter, travel better
             </p>
-            {/* Breadcrumb navigation for SEO */}
-            <nav aria-label="Breadcrumb" className="mt-4">
-              <ol className="inline-flex items-center space-x-1 md:space-x-3" itemScope itemType="https://schema.org/BreadcrumbList">
-                <li className="inline-flex items-center" itemProp="itemListElement" itemScope itemType="https://schema.org/ListItem">
-                  <span className="text-sm text-muted-foreground" itemProp="name">Home</span>
-                  <meta itemProp="position" content="1" />
-                </li>
-                {packingData && (
-                  <>
-                    <li className="flex items-center">
-                      <i className="fas fa-chevron-right text-xs text-muted-foreground mx-2"></i>
-                    </li>
-                    <li className="inline-flex items-center" itemProp="itemListElement" itemScope itemType="https://schema.org/ListItem">
-                      <span className="text-sm font-medium text-primary" itemProp="name">
-                        {packingData.tripData.destination} Packing List
-                      </span>
-                      <meta itemProp="position" content="2" />
-                    </li>
-                  </>
-                )}
-              </ol>
-            </nav>
           </div>
         </div>
       </header>
