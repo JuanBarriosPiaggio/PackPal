@@ -42,8 +42,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let endDate: string;
       
       // Determine which API endpoint to use based on the requested month
-      if (month === currentMonth && currentYear === now.getFullYear()) {
-        // Current month - use forecast API for next 16 days
+      if ((month === currentMonth || month > currentMonth) && currentYear === now.getFullYear()) {
+        // Current or future month in current year - use forecast API
         const tomorrow = new Date(now);
         tomorrow.setDate(now.getDate() + 1);
         const endForecast = new Date(now);
@@ -105,9 +105,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Determine main condition based on temperature and precipitation
       const condition = getWeatherCondition(avgTemp, avgPrecipitation);
       
-      // Process daily forecast data (only for current month forecasts)
+      // Process daily forecast data (for current and future month forecasts)
       const forecast = [];
-      if (month === currentMonth && data.daily.time) {
+      if ((month === currentMonth || month > currentMonth) && data.daily.time) {
         const dates = data.daily.time;
         // Limit to next 7 days for cleaner UI
         const maxDays = Math.min(7, dates.length);

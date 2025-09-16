@@ -78,10 +78,10 @@ export async function generatePDF(
   
   // Packing List Sections with Icons
   const sections = [
-    { title: "Core Essentials", items: packingList.core, icon: "⭐" },
-    { title: "Weather-Based Items", items: packingList.weather, icon: "☁️" },
-    { title: "Clothing", items: packingList.clothing, icon: "👕" },
-    { title: "Toiletries & Personal Care", items: packingList.toiletries, icon: "🛍️" },
+    { title: "Core Essentials", items: packingList.core, icon: "[*]" },
+    { title: "Weather-Based Items", items: packingList.weather, icon: "[~]" },
+    { title: "Clothing", items: packingList.clothing, icon: "[+]" },
+    { title: "Toiletries & Personal Care", items: packingList.toiletries, icon: "[&]" },
   ];
   
   for (const section of sections) {
