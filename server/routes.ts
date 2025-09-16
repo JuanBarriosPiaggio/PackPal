@@ -1,0 +1,220 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { tripDataSchema, weatherDataSchema, packingResponseSchema } from "@shared/schema";
+import { z } from "zod";
+
+const OPENMETEO_BASE_URL = "https://api.open-meteo.com/v1";
+const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  
+  // Geocoding helper function
+  async function getCoordinates(location: string) {
+    try {
+      const response = await fetch(`${GEOCODING_URL}/search?name=${encodeURIComponent(location)}&count=1&language=en&format=json`);
+      const data = await response.json();
+      
+      if (!data.results || data.results.length === 0) {
+        throw new Error("Location not found");
+      }
+      
+      return {
+        latitude: data.results[0].latitude,
+        longitude: data.results[0].longitude,
+        name: data.results[0].name,
+        country: data.results[0].country
+      };
+    } catch (error) {
+      console.error("Geocoding error:", error);
+      throw new Error("Failed to get location coordinates");
+    }
+  }
+
+  // Weather data helper function
+  async function getWeatherData(latitude: number, longitude: number, month: number) {
+    try {
+      const currentYear = new Date().getFullYear();
+      const startDate = `${currentYear}-${month.toString().padStart(2, '0')}-01`;
+      const endDate = `${currentYear}-${month.toString().padStart(2, '0')}-28`;
+      
+      const response = await fetch(
+        `${OPENMETEO_BASE_URL}/forecast?latitude=${latitude}&longitude=${longitude}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max&start_date=${startDate}&end_date=${endDate}&timezone=auto`
+      );
+      
+      const data = await response.json();
+      
+      if (!data.daily) {
+        throw new Error("No weather data available");
+      }
+      
+      // Calculate averages
+      const temps = data.daily.temperature_2m_max || [];
+      const minTemps = data.daily.temperature_2m_min || [];
+      const precipitations = data.daily.precipitation_sum || [];
+      const windSpeeds = data.daily.wind_speed_10m_max || [];
+      
+      const avgMaxTemp = temps.reduce((a: number, b: number) => a + b, 0) / temps.length;
+      const avgMinTemp = minTemps.reduce((a: number, b: number) => a + b, 0) / minTemps.length;
+      const avgPrecipitation = precipitations.reduce((a: number, b: number) => a + b, 0) / precipitations.length;
+      const avgWindSpeed = windSpeeds.reduce((a: number, b: number) => a + b, 0) / windSpeeds.length;
+      
+      const avgTemp = (avgMaxTemp + avgMinTemp) / 2;
+      
+      // Determine condition based on temperature and precipitation
+      let condition = "Clear";
+      if (avgPrecipitation > 5) {
+        condition = "Rainy";
+      } else if (avgPrecipitation > 1) {
+        condition = "Partly Cloudy";
+      } else if (avgTemp > 25) {
+        condition = "Sunny";
+      } else if (avgTemp < 10) {
+        condition = "Cold";
+      }
+      
+      return {
+        temperature: Math.round(avgTemp),
+        condition,
+        precipitation: Math.round(avgPrecipitation * 10) / 10,
+        humidity: 65, // Open-Meteo free tier doesn't include humidity, using reasonable default
+        windSpeed: Math.round(avgWindSpeed)
+      };
+    } catch (error) {
+      console.error("Weather API error:", error);
+      throw new Error("Failed to fetch weather data");
+    }
+  }
+
+  // Packing list generation logic
+  function generatePackingList(tripData: any, weatherData: any) {
+    const { tripLength, tripType } = tripData;
+    const { temperature, precipitation, condition } = weatherData;
+    
+    // Core essentials (always needed)
+    const coreItems = [
+      { id: "passport", name: "Passport/ID", category: "core", icon: "fas fa-passport", checked: false },
+      { id: "insurance", name: "Travel insurance documents", category: "core", icon: "fas fa-file-contract", checked: false },
+      { id: "charger", name: "Phone charger", category: "core", icon: "fas fa-plug", checked: false },
+      { id: "medications", name: "Medications", category: "core", icon: "fas fa-pills", checked: false },
+      { id: "money", name: "Cash and cards", category: "core", icon: "fas fa-credit-card", checked: false },
+    ];
+    
+    // Weather-based items
+    const weatherItems = [];
+    
+    if (temperature < 15) {
+      weatherItems.push(
+        { id: "heavy-jacket", name: "Heavy jacket/coat", category: "weather", icon: "fas fa-tshirt", checked: false },
+        { id: "gloves", name: "Gloves", category: "weather", icon: "fas fa-mitten", checked: false },
+        { id: "scarf", name: "Scarf", category: "weather", icon: "fas fa-tshirt", checked: false }
+      );
+    } else if (temperature < 20) {
+      weatherItems.push(
+        { id: "light-jacket", name: "Light jacket", category: "weather", icon: "fas fa-tshirt", checked: false }
+      );
+    }
+    
+    if (temperature > 20) {
+      weatherItems.push(
+        { id: "sunglasses", name: "Sunglasses", category: "weather", icon: "fas fa-glasses", checked: false },
+        { id: "sunscreen", name: "Sunscreen SPF 30+", category: "weather", icon: "fas fa-sun", checked: false }
+      );
+    }
+    
+    if (precipitation > 2 || condition.includes("Rain")) {
+      weatherItems.push(
+        { id: "umbrella", name: "Umbrella", category: "weather", icon: "fas fa-umbrella", checked: false },
+        { id: "rain-jacket", name: "Rain jacket", category: "weather", icon: "fas fa-tshirt", checked: false }
+      );
+    }
+    
+    // Clothing items (scaled by trip length)
+    const clothingItems = [
+      { id: "tshirts", name: `T-shirts (${Math.ceil(tripLength / 2)})`, category: "clothing", icon: "fas fa-tshirt", checked: false },
+      { id: "pants", name: `Jeans/Pants (${Math.ceil(tripLength / 3)})`, category: "clothing", icon: "fas fa-tshirt", checked: false },
+      { id: "underwear", name: `Underwear (${tripLength + 1})`, category: "clothing", icon: "fas fa-tshirt", checked: false },
+      { id: "socks", name: `Socks (${tripLength + 1} pairs)`, category: "clothing", icon: "fas fa-socks", checked: false },
+      { id: "shoes", name: "Comfortable walking shoes", category: "clothing", icon: "fas fa-shoe-prints", checked: false },
+    ];
+    
+    // Add trip-type specific clothing
+    if (tripType === "business") {
+      clothingItems.push(
+        { id: "business-attire", name: "Business attire", category: "clothing", icon: "fas fa-user-tie", checked: false },
+        { id: "dress-shoes", name: "Dress shoes", category: "clothing", icon: "fas fa-shoe-prints", checked: false }
+      );
+    } else if (tripType === "beach") {
+      clothingItems.push(
+        { id: "swimwear", name: "Swimwear", category: "clothing", icon: "fas fa-swimmer", checked: false },
+        { id: "flip-flops", name: "Flip-flops/sandals", category: "clothing", icon: "fas fa-shoe-prints", checked: false }
+      );
+    } else if (tripType === "adventure" || tripType === "camping") {
+      clothingItems.push(
+        { id: "hiking-boots", name: "Hiking boots", category: "clothing", icon: "fas fa-hiking", checked: false },
+        { id: "outdoor-gear", name: "Outdoor gear", category: "clothing", icon: "fas fa-mountain", checked: false }
+      );
+    }
+    
+    // Toiletries (basic set)
+    const toiletryItems = [
+      { id: "toothbrush", name: "Toothbrush & toothpaste", category: "toiletries", icon: "fas fa-tooth", checked: false },
+      { id: "shampoo", name: "Shampoo & conditioner", category: "toiletries", icon: "fas fa-pump-soap", checked: false },
+      { id: "deodorant", name: "Deodorant", category: "toiletries", icon: "fas fa-spray-can", checked: false },
+      { id: "face-care", name: "Face wash & moisturizer", category: "toiletries", icon: "fas fa-pump-soap", checked: false },
+    ];
+    
+    // Add extra toiletries for longer trips
+    if (tripLength > 7) {
+      toiletryItems.push(
+        { id: "razor", name: "Razor & shaving cream", category: "toiletries", icon: "fas fa-cut", checked: false },
+        { id: "nail-care", name: "Nail clippers", category: "toiletries", icon: "fas fa-cut", checked: false }
+      );
+    }
+    
+    return {
+      core: coreItems,
+      weather: weatherItems,
+      clothing: clothingItems,
+      toiletries: toiletryItems,
+    };
+  }
+
+  app.post("/api/generate-packing-list", async (req, res) => {
+    try {
+      const tripData = tripDataSchema.parse(req.body);
+      
+      // Get coordinates for the destination
+      const coordinates = await getCoordinates(tripData.destination);
+      
+      // Get weather data
+      const weatherData = await getWeatherData(coordinates.latitude, coordinates.longitude, tripData.travelMonth);
+      
+      // Generate packing list
+      const packingList = generatePackingList(tripData, weatherData);
+      
+      const response = {
+        tripData,
+        weatherData,
+        packingList,
+      };
+      
+      res.json(response);
+    } catch (error) {
+      console.error("Error generating packing list:", error);
+      
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ 
+          message: "Invalid request data", 
+          errors: error.errors 
+        });
+      } else {
+        res.status(500).json({ 
+          message: error instanceof Error ? error.message : "Failed to generate packing list" 
+        });
+      }
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}
