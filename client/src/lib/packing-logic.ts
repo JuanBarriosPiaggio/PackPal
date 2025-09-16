@@ -43,9 +43,21 @@ export function generateSmartPackingList(tripData: TripData, weatherData: Weathe
   }
   
   // Clothing items (scaled by trip length)
+  const getTshirtCount = (days: number) => {
+    if (days <= 3) return days;
+    if (days <= 7) return days + 1; // One extra for 4-7 day trips
+    return Math.min(days + 2, 12); // Cap at 12 for very long trips
+  };
+  
+  const getPantsCount = (days: number) => {
+    if (days <= 2) return 2;
+    if (days <= 7) return Math.ceil(days / 2) + 1; // More generous for week trips
+    return Math.ceil(days / 3) + 2; // A bit more for longer trips
+  };
+  
   const clothingItems: PackingItem[] = [
-    { id: "tshirts", name: `T-shirts (${Math.ceil(tripLength / 2)})`, category: "clothing", icon: "fas fa-tshirt", checked: false },
-    { id: "pants", name: `Jeans/Pants (${Math.ceil(tripLength / 3)})`, category: "clothing", icon: "fas fa-tshirt", checked: false },
+    { id: "tshirts", name: `T-shirts (${getTshirtCount(tripLength)})`, category: "clothing", icon: "fas fa-tshirt", checked: false },
+    { id: "pants", name: `Jeans/Pants (${getPantsCount(tripLength)})`, category: "clothing", icon: "fas fa-tshirt", checked: false },
     { id: "underwear", name: `Underwear (${tripLength + 1})`, category: "clothing", icon: "fas fa-tshirt", checked: false },
     { id: "socks", name: `Socks (${tripLength + 1} pairs)`, category: "clothing", icon: "fas fa-socks", checked: false },
     { id: "shoes", name: "Comfortable walking shoes", category: "clothing", icon: "fas fa-shoe-prints", checked: false },
