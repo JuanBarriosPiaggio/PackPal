@@ -33,18 +33,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Weather data helper function
   async function getWeatherData(latitude: number, longitude: number, month: number) {
     try {
-      const currentYear = new Date().getFullYear();
-      const startDate = `${currentYear}-${month.toString().padStart(2, '0')}-01`;
-      const endDate = `${currentYear}-${month.toString().padStart(2, '0')}-28`;
+      const now = new Date();
+      const currentYear = now.getFullYear();
+      const currentMonth = now.getMonth() + 1; // JavaScript months are 0-indexed
       
-      const response = await fetch(
-        `${OPENMETEO_BASE_URL}/forecast?latitude=${latitude}&longitude=${longitude}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max&start_date=${startDate}&end_date=${endDate}&timezone=auto`
-      );
+      let apiUrl: string;
+      let startDate: string;
+      let endDate: string;
+      
+      // Determine which API endpoint to use based on the requested month
+      if (month === currentMonth && currentYear === now.getFullYear()) {
+        // Current month - use forecast API for next 16 days
+        const tomorrow = new Date(now);
+        tomorrow.setDate(now.getDate() + 1);
+        const endForecast = new Date(now);
+        endForecast.setDate(now.getDate() + 15);
+        
+        startDate = tomorrow.toISOString().split('T')[0];
+        endDate = endForecast.toISOString().split('T')[0];
+        apiUrl = `${OPENMETEO_BASE_URL}/forecast?latitude=${latitude}&longitude=${longitude}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max&start_date=${startDate}&end_date=${endDate}&timezone=auto`;
+      } else {
+        // For past/future months, use historical weather data from previous years for seasonal averages
+        const histYear = currentYear - 1; // Use last year's data for seasonal patterns
+        startDate = `${histYear}-${month.toString().padStart(2, '0')}-01`;
+        endDate = `${histYear}-${month.toString().padStart(2, '0')}-28`;
+        
+        // Use historical weather API endpoint
+        apiUrl = `https://archive-api.open-meteo.com/v1/archive?latitude=${latitude}&longitude=${longitude}&start_date=${startDate}&end_date=${endDate}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max&timezone=auto`;
+      }
+      
+      console.log(`Fetching weather data from: ${apiUrl}`);
+      const response = await fetch(apiUrl);
+      
+      if (!response.ok) {
+        throw new Error(`Weather API returned ${response.status}: ${response.statusText}`);
+      }
       
       const data = await response.json();
+      console.log('Weather API response:', JSON.stringify(data, null, 2));
       
       if (!data.daily) {
-        throw new Error("No weather data available");
+        throw new Error("No weather data available in API response");
       }
       
       // Calculate averages
@@ -52,6 +81,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const minTemps = data.daily.temperature_2m_min || [];
       const precipitations = data.daily.precipitation_sum || [];
       const windSpeeds = data.daily.wind_speed_10m_max || [];
+      
+      if (temps.length === 0) {
+        throw new Error("No temperature data available");
+      }
       
       const avgMaxTemp = temps.reduce((a: number, b: number) => a + b, 0) / temps.length;
       const avgMinTemp = minTemps.reduce((a: number, b: number) => a + b, 0) / minTemps.length;
