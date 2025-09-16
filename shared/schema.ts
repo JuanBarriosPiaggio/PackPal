@@ -12,12 +12,22 @@ export const tripDataSchema = z.object({
   tripType: z.enum(["leisure", "business", "adventure", "beach", "city", "camping"]),
 });
 
+export const dailyForecastSchema = z.object({
+  date: z.string(),
+  maxTemp: z.number(),
+  minTemp: z.number(),
+  precipitation: z.number(),
+  windSpeed: z.number(),
+  condition: z.string(),
+});
+
 export const weatherDataSchema = z.object({
   temperature: z.number(),
   condition: z.string(),
   precipitation: z.number(),
   humidity: z.number(),
   windSpeed: z.number(),
+  forecast: z.array(dailyForecastSchema).optional(),
 });
 
 export const packingItemSchema = z.object({
@@ -43,6 +53,7 @@ export const packingResponseSchema = z.object({
 
 export type TripData = z.infer<typeof tripDataSchema>;
 export type WeatherData = z.infer<typeof weatherDataSchema>;
+export type DailyForecast = z.infer<typeof dailyForecastSchema>;
 export type PackingItem = z.infer<typeof packingItemSchema>;
 export type PackingList = z.infer<typeof packingListSchema>;
 export type PackingResponse = z.infer<typeof packingResponseSchema>;

@@ -93,16 +93,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const avgTemp = (avgMaxTemp + avgMinTemp) / 2;
       
-      // Determine condition based on temperature and precipitation
-      let condition = "Clear";
-      if (avgPrecipitation > 5) {
-        condition = "Rainy";
-      } else if (avgPrecipitation > 1) {
-        condition = "Partly Cloudy";
-      } else if (avgTemp > 25) {
-        condition = "Sunny";
-      } else if (avgTemp < 10) {
-        condition = "Cold";
+      // Helper function to determine weather condition
+      const getWeatherCondition = (temp: number, precipitation: number) => {
+        if (precipitation > 5) return "Rainy";
+        if (precipitation > 1) return "Partly Cloudy";
+        if (temp > 25) return "Sunny";
+        if (temp < 10) return "Cold";
+        return "Clear";
+      };
+
+      // Determine main condition based on temperature and precipitation
+      const condition = getWeatherCondition(avgTemp, avgPrecipitation);
+      
+      // Process daily forecast data (only for current month forecasts)
+      const forecast = [];
+      if (month === currentMonth && data.daily.time) {
+        const dates = data.daily.time;
+        // Limit to next 7 days for cleaner UI
+        const maxDays = Math.min(7, dates.length);
+        
+        for (let i = 0; i < maxDays; i++) {
+          const dayMaxTemp = temps[i] || 0;
+          const dayMinTemp = minTemps[i] || 0;
+          const dayPrecip = precipitations[i] || 0;
+          const dayWind = windSpeeds[i] || 0;
+          const avgDayTemp = (dayMaxTemp + dayMinTemp) / 2;
+          
+          forecast.push({
+            date: dates[i],
+            maxTemp: Math.round(dayMaxTemp),
+            minTemp: Math.round(dayMinTemp),
+            precipitation: Math.round(dayPrecip * 10) / 10,
+            windSpeed: Math.round(dayWind),
+            condition: getWeatherCondition(avgDayTemp, dayPrecip)
+          });
+        }
       }
       
       return {
@@ -110,7 +135,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         condition,
         precipitation: Math.round(avgPrecipitation * 10) / 10,
         humidity: 65, // Open-Meteo free tier doesn't include humidity, using reasonable default
-        windSpeed: Math.round(avgWindSpeed)
+        windSpeed: Math.round(avgWindSpeed),
+        forecast: forecast.length > 0 ? forecast : undefined
       };
     } catch (error) {
       console.error("Weather API error:", error);
