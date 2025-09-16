@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Star, Cloud, Shirt, ShoppingBag, Download, Share, RotateCcw } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Star, Cloud, Shirt, ShoppingBag, Download, Share, RotateCcw, Plus, X } from "lucide-react";
 import { generatePDF } from "@/lib/pdf-generator";
 import { useToast } from "@/hooks/use-toast";
 import type { PackingList, PackingItem, TripData, WeatherData } from "@shared/schema";
@@ -17,6 +18,18 @@ interface PackingChecklistProps {
 export function PackingChecklist({ packingList, tripData, weatherData, onReset }: PackingChecklistProps) {
   const { toast } = useToast();
   const [checkedItems, setCheckedItems] = useState<Set<string>>(new Set());
+  const [customItems, setCustomItems] = useState<{
+    core: PackingItem[];
+    weather: PackingItem[];
+    clothing: PackingItem[];
+    toiletries: PackingItem[];
+  }>({ core: [], weather: [], clothing: [], toiletries: [] });
+  const [newItemInputs, setNewItemInputs] = useState<{
+    core: string;
+    weather: string;
+    clothing: string;
+    toiletries: string;
+  }>({ core: '', weather: '', clothing: '', toiletries: '' });
 
   const handleItemCheck = (itemId: string, checked: boolean) => {
     const newCheckedItems = new Set(checkedItems);
@@ -28,9 +41,58 @@ export function PackingChecklist({ packingList, tripData, weatherData, onReset }
     setCheckedItems(newCheckedItems);
   };
 
+  const addCustomItem = (category: keyof typeof customItems, itemName: string) => {
+    if (!itemName.trim()) return;
+    
+    const newItem: PackingItem = {
+      id: `custom-${category}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      name: itemName.trim(),
+      category: category,
+      icon: category === 'core' ? 'fas fa-star' : 
+            category === 'weather' ? 'fas fa-cloud' :
+            category === 'clothing' ? 'fas fa-tshirt' : 'fas fa-shopping-bag',
+      checked: false
+    };
+    
+    setCustomItems(prev => ({
+      ...prev,
+      [category]: [...prev[category], newItem]
+    }));
+    
+    setNewItemInputs(prev => ({ ...prev, [category]: '' }));
+  };
+  
+  const removeCustomItem = (category: keyof typeof customItems, itemId: string) => {
+    setCustomItems(prev => ({
+      ...prev,
+      [category]: prev[category].filter(item => item.id !== itemId)
+    }));
+    
+    // Also remove from checked items if it was checked
+    setCheckedItems(prev => {
+      const newSet = new Set(prev);
+      newSet.delete(itemId);
+      return newSet;
+    });
+  };
+  
+  const handleKeyPress = (e: React.KeyboardEvent, category: keyof typeof customItems) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      addCustomItem(category, newItemInputs[category]);
+    }
+  };
+
   const handleDownloadPDF = async () => {
     try {
-      await generatePDF(tripData, weatherData, packingList, checkedItems);
+      // Merge custom items with generated packing list for PDF
+      const mergedPackingList = {
+        core: [...packingList.core, ...customItems.core],
+        weather: [...packingList.weather, ...customItems.weather],
+        clothing: [...packingList.clothing, ...customItems.clothing],
+        toiletries: [...packingList.toiletries, ...customItems.toiletries]
+      };
+      await generatePDF(tripData, weatherData, mergedPackingList, checkedItems);
       toast({
         title: "PDF Downloaded",
         description: "Your packing list has been saved as a PDF.",
@@ -45,7 +107,13 @@ export function PackingChecklist({ packingList, tripData, weatherData, onReset }
   };
 
   const handleShare = async () => {
-    const totalItems = Object.values(packingList).flat().length;
+    const allItems = [
+      ...packingList.core, ...customItems.core,
+      ...packingList.weather, ...customItems.weather,
+      ...packingList.clothing, ...customItems.clothing,
+      ...packingList.toiletries, ...customItems.toiletries
+    ];
+    const totalItems = allItems.length;
     const checkedCount = checkedItems.size;
     
     const shareText = `Check out my packing list for ${tripData.destination}! ${checkedCount}/${totalItems} items packed.`;
@@ -81,40 +149,85 @@ export function PackingChecklist({ packingList, tripData, weatherData, onReset }
     title: string, 
     items: PackingItem[], 
     icon: React.ReactNode, 
-    testIdPrefix: string
-  ) => (
-    <Card>
-      <CardContent className="p-6">
-        <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-          {icon}
-          {title}
-        </h3>
-        <div className="space-y-2">
-          {items.map((item) => {
-            const isChecked = checkedItems.has(item.id);
-            return (
-              <div 
-                key={item.id}
-                className={`checkbox-item flex items-center gap-3 p-3 rounded-md cursor-pointer ${isChecked ? 'checked' : ''}`}
-                onClick={() => handleItemCheck(item.id, !isChecked)}
-                data-testid={`${testIdPrefix}-${item.id}`}
+    testIdPrefix: string,
+    category: keyof typeof customItems
+  ) => {
+    const allItems = [...items, ...customItems[category]];
+    
+    return (
+      <Card>
+        <CardContent className="p-6">
+          <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+            {icon}
+            {title}
+          </h3>
+          
+          {/* Add Item Section */}
+          <div className="mb-4 p-3 bg-muted rounded-lg">
+            <div className="flex gap-2">
+              <Input
+                placeholder={`Add custom ${title.toLowerCase()} item...`}
+                value={newItemInputs[category]}
+                onChange={(e) => setNewItemInputs(prev => ({ ...prev, [category]: e.target.value }))}
+                onKeyPress={(e) => handleKeyPress(e, category)}
+                className="flex-1"
+                data-testid={`input-add-${category}`}
+              />
+              <Button
+                onClick={() => addCustomItem(category, newItemInputs[category])}
+                size="sm"
+                className="px-3"
+                data-testid={`button-add-${category}`}
               >
-                <Checkbox 
-                  checked={isChecked}
-                  onCheckedChange={(checked) => handleItemCheck(item.id, !!checked)}
-                  className="w-4 h-4"
-                />
-                <span className={`item-text flex-1 ${isChecked ? 'line-through text-muted-foreground' : ''}`}>
-                  {item.name}
-                </span>
-                <i className={`${item.icon} text-muted-foreground`}></i>
-              </div>
-            );
-          })}
-        </div>
-      </CardContent>
-    </Card>
-  );
+                <Plus className="w-4 h-4" />
+              </Button>
+            </div>
+          </div>
+          
+          <div className="space-y-2">
+            {allItems.map((item) => {
+              const isChecked = checkedItems.has(item.id);
+              const isCustom = item.id.startsWith('custom-');
+              return (
+                <div 
+                  key={item.id}
+                  className={`checkbox-item flex items-center gap-3 p-3 rounded-md cursor-pointer ${isChecked ? 'checked' : ''}`}
+                  onClick={() => handleItemCheck(item.id, !isChecked)}
+                  data-testid={`${testIdPrefix}-${item.id}`}
+                >
+                  <Checkbox 
+                    checked={isChecked}
+                    onCheckedChange={(checked) => handleItemCheck(item.id, !!checked)}
+                    className="w-4 h-4"
+                  />
+                  <span className={`item-text flex-1 ${isChecked ? 'line-through text-muted-foreground' : ''}`}>
+                    {item.name}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <i className={`${item.icon} text-muted-foreground`}></i>
+                    {isCustom && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          removeCustomItem(category, item.id);
+                        }}
+                        className="h-auto p-1 text-muted-foreground hover:text-destructive"
+                        data-testid={`button-remove-${item.id}`}
+                      >
+                        <X className="w-3 h-3" />
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </CardContent>
+      </Card>
+    );
+  };
 
   return (
     <>
@@ -124,28 +237,32 @@ export function PackingChecklist({ packingList, tripData, weatherData, onReset }
           "Core Essentials", 
           packingList.core, 
           <Star className="text-amber-500" />,
-          "core-item"
+          "core-item",
+          "core"
         )}
         
         {renderPackingSection(
           "Weather-Based Items", 
           packingList.weather, 
           <Cloud className="text-blue-500" />,
-          "weather-item"
+          "weather-item",
+          "weather"
         )}
         
         {renderPackingSection(
           "Clothing", 
           packingList.clothing, 
           <Shirt className="text-green-500" />,
-          "clothing-item"
+          "clothing-item",
+          "clothing"
         )}
         
         {renderPackingSection(
           "Toiletries & Personal Care", 
           packingList.toiletries, 
           <ShoppingBag className="text-purple-500" />,
-          "toiletry-item"
+          "toiletry-item",
+          "toiletries"
         )}
       </div>
 
