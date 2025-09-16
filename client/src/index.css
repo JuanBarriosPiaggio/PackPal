@@ -3,6 +3,44 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Performance Optimizations for Core Web Vitals */
+/* Preload critical resources */
+@layer base {
+  html {
+    font-display: swap;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Optimize animations for better performance */
+  * {
+    will-change: auto;
+  }
+
+  /* Reduce layout shift with proper image loading */
+  img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  /* Improve interaction readiness */
+  button,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  /* Optimize fonts loading */
+  @font-face {
+    font-family: 'Inter';
+    font-display: swap;
+    src: local('Inter');
+  }
+}
+
 :root {
   --background: hsl(220, 20%, 97%);
   --foreground: hsl(220, 20%, 15%);
