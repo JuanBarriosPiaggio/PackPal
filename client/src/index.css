@@ -109,33 +109,7 @@
   }
 }
 
-.form-floating {
-  position: relative;
-}
-
-.form-floating > input,
-.form-floating > select {
-  padding: 1rem 1rem 0.75rem 1rem;
-  transition: all 0.2s ease-in-out;
-}
-
-.form-floating > label {
-  position: absolute;
-  top: 1rem;
-  left: 1rem;
-  transition: all 0.2s ease-in-out;
-  pointer-events: none;
-  transform-origin: 0 0;
-  color: hsl(var(--muted-foreground));
-}
-
-.form-floating > input:focus ~ label,
-.form-floating > input:not(:placeholder-shown) ~ label,
-.form-floating > select:focus ~ label,
-.form-floating > select:not([value=""]) ~ label {
-  transform: translateY(-0.5rem) scale(0.85);
-  color: hsl(var(--primary));
-}
+/* Removed floating label styles that conflict with shadcn/ui form components */
 
 .checkbox-item {
   transition: all 0.2s ease-in-out;

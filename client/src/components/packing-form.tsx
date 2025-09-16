@@ -105,7 +105,10 @@ export function PackingForm({ onSubmit, onGenerated, onReset }: PackingFormProps
                         className="w-full px-4 py-4 border border-input bg-background rounded-md focus:ring-2 focus:ring-ring focus:border-ring outline-none"
                         data-testid="input-trip-length"
                         {...field}
-                        onChange={(e) => field.onChange(parseInt(e.target.value))}
+                        onChange={(e) => {
+                          const value = e.target.value;
+                          field.onChange(value === '' ? '' : parseInt(value) || '');
+                        }}
                       />
                     </FormControl>
                     <FormLabel className="text-sm">Trip Length (days)</FormLabel>
