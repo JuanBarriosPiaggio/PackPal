@@ -33,9 +33,9 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <SEOHead
-          title="Smart Packing List Generator - AI-Powered Travel Assistant"
-          description="Generate personalized packing lists based on your destination and weather conditions. Never forget travel essentials with our free AI-powered packing assistant."
-          keywords="packing list generator, travel packing, vacation checklist, luggage planner, weather-based packing, travel essentials, trip planner, packing assistant, travel preparation"
+          title="Pack4Trip - Smart Packing List Generator | Free Travel Packing Assistant"
+          description="Pack4Trip creates perfect packing lists for any destination! Generate personalized travel checklists based on weather conditions and trip type. Free AI-powered packing assistant for smart travelers."
+          keywords="pack4trip, packing list generator, travel packing, vacation checklist, trip packing, luggage planner, weather-based packing, travel essentials, smart packing, travel planning"
           structuredData={structuredData}
         />
         <Toaster />

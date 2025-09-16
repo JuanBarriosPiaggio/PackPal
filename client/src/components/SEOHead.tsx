@@ -12,18 +12,19 @@ interface SEOProps {
 }
 
 export function SEOHead({
-  title = "Smart Packing List Generator",
-  description = "Generate personalized packing lists based on your destination and weather conditions. Never forget essentials with our AI-powered travel packing assistant.",
-  keywords = "packing list, travel, vacation, luggage, essentials, weather-based packing, travel planning, trip planner",
+  title = "Pack4Trip - Smart Packing List Generator",
+  description = "Pack4Trip helps you create perfect packing lists for any destination. Generate personalized travel checklists based on weather conditions and trip type. Never forget essentials again!",
+  keywords = "pack4trip, packing list generator, travel packing, vacation checklist, trip packing, luggage planner, weather-based packing, travel essentials, packing assistant",
   image = "/og-image.png",
   url = typeof window !== 'undefined' ? window.location.href : '',
   type = "website",
   structuredData = [],
   canonicalUrl
 }: SEOProps) {
+  // Use pack4trip.com as the primary domain for SEO
   const baseUrl = typeof window !== 'undefined' 
-    ? `${window.location.protocol}//${window.location.host}` 
-    : '';
+    ? (window.location.hostname.includes('replit') ? 'https://pack4trip.com' : `${window.location.protocol}//${window.location.host}`)
+    : 'https://pack4trip.com';
   
   const fullImageUrl = image.startsWith('http') ? image : `${baseUrl}${image}`;
   const fullUrl = url || `${baseUrl}${typeof window !== 'undefined' ? window.location.pathname : ''}`;
@@ -51,7 +52,7 @@ export function SEOHead({
       <meta property="og:image" content={fullImageUrl} />
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
-      <meta property="og:site_name" content="Smart Packing List Generator" />
+      <meta property="og:site_name" content="Pack4Trip" />
       <meta property="og:locale" content="en_US" />
       
       {/* Twitter */}
@@ -60,7 +61,7 @@ export function SEOHead({
       <meta property="twitter:title" content={title} />
       <meta property="twitter:description" content={description} />
       <meta property="twitter:image" content={fullImageUrl} />
-      <meta property="twitter:creator" content="@SmartPackingList" />
+      <meta property="twitter:creator" content="@Pack4Trip" />
       
       {/* Additional Meta Tags */}
       <meta name="theme-color" content="#0891b2" />
@@ -90,8 +91,9 @@ export function createWebApplicationSchema(baseUrl: string) {
   return {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "Smart Packing List Generator",
-    "description": "AI-powered travel packing assistant that generates personalized packing lists based on destination weather conditions",
+    "name": "Pack4Trip - Smart Packing List Generator",
+    "alternateName": "Pack4Trip",
+    "description": "Pack4Trip is an AI-powered travel packing assistant that generates personalized packing lists based on destination weather conditions and trip requirements",
     "url": baseUrl,
     "applicationCategory": "TravelApplication",
     "operatingSystem": "Web Browser",
@@ -102,20 +104,19 @@ export function createWebApplicationSchema(baseUrl: string) {
     },
     "author": {
       "@type": "Organization",
-      "name": "Smart Packing List Generator"
+      "name": "Pack4Trip",
+      "url": baseUrl
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Pack4Trip",
+      "url": baseUrl
     },
     "aggregateRating": {
       "@type": "AggregateRating",
       "ratingValue": "4.8",
       "reviewCount": "1247"
-    },
-    "featureList": [
-      "Weather-based packing recommendations",
-      "Destination-specific packing lists",
-      "PDF download functionality",
-      "Trip length optimization",
-      "Travel type customization"
-    ]
+    }
   };
 }
 
@@ -124,29 +125,30 @@ export function createTravelAgencySchema(baseUrl: string) {
   return {
     "@context": "https://schema.org",
     "@type": "TravelAgency",
-    "name": "Smart Packing List Generator",
-    "description": "Professional travel packing assistance service",
+    "name": "Pack4Trip",
+    "alternateName": "Pack4Trip - Smart Packing List Generator",
+    "description": "Pack4Trip provides professional travel packing assistance services with AI-powered packing list generation",
     "url": baseUrl,
     "serviceType": "Travel Planning",
     "areaServed": "Worldwide",
     "hasOfferCatalog": {
       "@type": "OfferCatalog",
-      "name": "Packing List Services",
+      "name": "Pack4Trip Services",
       "itemListElement": [
         {
           "@type": "Offer",
           "itemOffered": {
             "@type": "Service",
             "name": "Weather-Based Packing Lists",
-            "description": "Customized packing recommendations based on destination weather"
+            "description": "Customized packing recommendations based on destination weather conditions"
           }
         },
         {
           "@type": "Offer",
           "itemOffered": {
             "@type": "Service",
-            "name": "Trip Planning Assistant",
-            "description": "Comprehensive travel preparation guidance"
+            "name": "AI-Powered Trip Planning",
+            "description": "Comprehensive travel preparation guidance with intelligent packing suggestions"
           }
         }
       ]
@@ -162,34 +164,34 @@ export function createFAQSchema() {
     "mainEntity": [
       {
         "@type": "Question",
-        "name": "How does the Smart Packing List Generator work?",
+        "name": "How does Pack4Trip work?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Our generator uses real-time weather data from Open-Meteo API to create personalized packing lists based on your destination, travel dates, trip length, and travel type."
+          "text": "Pack4Trip uses real-time weather data from Open-Meteo API to create personalized packing lists based on your destination, travel dates, trip length, and travel type. Our AI-powered system ensures you never forget essential items."
         }
       },
       {
         "@type": "Question",
-        "name": "Is the packing list generator free to use?",
+        "name": "Is Pack4Trip free to use?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes, our Smart Packing List Generator is completely free to use. You can generate unlimited packing lists and download them as PDF files."
+          "text": "Yes, Pack4Trip is completely free to use! You can generate unlimited packing lists and download them as PDF files. No registration or payment required."
         }
       },
       {
         "@type": "Question",
-        "name": "Can I customize my packing list?",
+        "name": "Can I customize my Pack4Trip packing list?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Absolutely! You can check/uncheck items, and our system adapts recommendations based on trip type (business, leisure, adventure), destination, and weather conditions."
+          "text": "Absolutely! You can check/uncheck items, and Pack4Trip adapts recommendations based on trip type (business, leisure, adventure), destination, and weather conditions."
         }
       },
       {
         "@type": "Question",
-        "name": "How accurate are the weather predictions?",
+        "name": "How accurate are Pack4Trip's weather predictions?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "We use Open-Meteo API which provides highly accurate weather forecasts. For future trips, we use historical weather patterns to ensure reliable packing recommendations."
+          "text": "Pack4Trip uses Open-Meteo API which provides highly accurate weather forecasts. For future trips, we use historical weather patterns to ensure reliable packing recommendations."
         }
       }
     ]

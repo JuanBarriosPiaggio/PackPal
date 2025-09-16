@@ -20,14 +20,14 @@ export default function PackingListPage() {
       ...packingData.packingList.toiletries
     ];
     return {
-      title: `${packingData.tripData.destination} Packing List - ${packingData.tripData.tripLength} Days | Smart Packing Generator`,
-      description: `Complete packing list for your ${packingData.tripData.tripLength}-day ${packingData.tripData.tripType.toLowerCase()} trip to ${packingData.tripData.destination}. Weather: ${packingData.weatherData.temperature}°C, ${packingData.weatherData.condition}. Generated packing checklist with ${allItems.length} essential items.`,
-      keywords: `${packingData.tripData.destination} packing list, ${packingData.tripData.tripType.toLowerCase()} travel, ${packingData.tripData.tripLength} day trip, weather packing, ${packingData.weatherData.condition.toLowerCase()} weather packing`
+      title: `${packingData.tripData.destination} Packing List - ${packingData.tripData.tripLength} Days | Pack4Trip`,
+      description: `Complete ${packingData.tripData.destination} packing list for your ${packingData.tripData.tripLength}-day ${packingData.tripData.tripType.toLowerCase()} trip. Weather: ${packingData.weatherData.temperature}°C, ${packingData.weatherData.condition}. Pack4Trip generated ${allItems.length} essential items for your journey.`,
+      keywords: `${packingData.tripData.destination} packing list, pack4trip, ${packingData.tripData.tripType.toLowerCase()} travel, ${packingData.tripData.tripLength} day trip, weather packing, ${packingData.weatherData.condition.toLowerCase()} weather packing`
     };
   })() : {
-    title: "Smart Packing List Generator - AI-Powered Travel Assistant",
-    description: "Generate personalized packing lists based on your destination and weather conditions. Never forget travel essentials with our free AI-powered packing assistant.",
-    keywords: "packing list generator, travel packing, vacation checklist, luggage planner, weather-based packing, travel essentials, trip planner"
+    title: "Pack4Trip - Smart Packing List Generator | Free Travel Assistant",
+    description: "Pack4Trip creates perfect packing lists for any destination! Generate personalized travel checklists based on weather conditions and trip type. Free AI-powered packing assistant.",
+    keywords: "pack4trip, packing list generator, travel packing, vacation checklist, luggage planner, weather-based packing, travel essentials, smart packing"
   };
 
   // Create dynamic structured data for packing lists
@@ -83,10 +83,10 @@ export default function PackingListPage() {
           <div className="text-center">
             <h1 className="text-3xl font-bold text-primary mb-2" data-testid="main-heading">
               <i className="fas fa-suitcase-rolling mr-3" aria-hidden="true"></i>
-              Smart Packing List Generator
+              Pack4Trip
             </h1>
             <p className="text-muted-foreground text-lg" data-testid="main-description">
-              Generate personalized packing lists based on your destination and weather
+              Smart packing lists for every destination - Pack smarter, travel better
             </p>
             {/* Breadcrumb navigation for SEO */}
             <nav aria-label="Breadcrumb" className="mt-4">
@@ -156,7 +156,7 @@ export default function PackingListPage() {
       <footer className="bg-card border-t border-border mt-12">
         <div className="max-w-4xl mx-auto px-4 py-8 text-center">
           <p className="text-muted-foreground">
-            © 2024 Smart Packing List Generator. Weather data provided by Open-Meteo API.
+            © 2024 Pack4Trip.com - Smart Packing Lists for Every Destination. Weather data provided by Open-Meteo API.
           </p>
         </div>
       </footer>
