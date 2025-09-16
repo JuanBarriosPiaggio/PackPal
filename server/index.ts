@@ -60,7 +60,7 @@ app.use((req, res, next) => {
   // Other ports are firewalled. Default to 5000 if not specified.
   // this serves both the API and the client.
   // It is the only port that is not firewalled.
-  const port = 3001; // Temporary hardcoded port to bypass environment issue
+  const port = 3001; // Temporary workaround for port 5000 conflict
   
   // Add error handler for address in use
   server.on('error', (err: any) => {
@@ -69,6 +69,17 @@ app.use((req, res, next) => {
       process.exit(1);
     }
     throw err;
+  });
+  
+  // Add graceful shutdown handlers to prevent zombie processes
+  process.on('SIGTERM', () => {
+    log('Received SIGTERM, shutting down gracefully...');
+    server.close(() => process.exit(0));
+  });
+  
+  process.on('SIGINT', () => {
+    log('Received SIGINT, shutting down gracefully...');
+    server.close(() => process.exit(0));
   });
   
   // Guard against double-start and use simple listen signature
