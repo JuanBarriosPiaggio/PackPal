@@ -48,21 +48,23 @@ export function ProductRecommendations() {
               />
               <h4 className="font-semibold mb-2">{product.name}</h4>
               <p className="text-sm text-muted-foreground mb-3">{product.description}</p>
-              <div className="flex items-center justify-between">
-                <span className="text-lg font-bold text-primary">{product.price}</span>
+              <div className="space-y-3">
+                <div className="text-center">
+                  <span className="text-xl font-bold text-primary">{product.price}</span>
+                </div>
                 <Button
                   asChild
-                  className="bg-primary hover:bg-primary/90 text-primary-foreground px-4 py-2 rounded text-sm transition-colors"
+                  className="w-full bg-primary hover:bg-primary/90 text-primary-foreground py-2.5 rounded text-sm font-medium transition-colors"
                   data-testid={`button-view-${product.id}`}
                 >
                   <a 
                     href={product.amazonUrl} 
                     target="_blank" 
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1"
+                    className="inline-flex items-center justify-center gap-2"
                   >
                     View on Amazon
-                    <ExternalLink className="w-3 h-3" />
+                    <ExternalLink className="w-4 h-4" />
                   </a>
                 </Button>
               </div>
