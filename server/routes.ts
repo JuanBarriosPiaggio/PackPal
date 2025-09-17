@@ -100,6 +100,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     return 2; // Temperate regions
   }
 
+  function generateFallbackForecast(month: number, latitude: number) {
+    const forecast = [];
+    const baseTemp = getSeasonalTemperature(month, latitude);
+    const basePrecip = getSeasonalPrecipitation(month, latitude);
+    const baseCondition = getSeasonalCondition(month, latitude);
+    
+    for (let i = 0; i < 7; i++) {
+      const date = new Date();
+      date.setDate(date.getDate() + i + 1);
+      
+      // Add some daily variation to temperature
+      const tempVariation = Math.floor(Math.random() * 6) - 3; // ±3 degrees
+      const maxTemp = Math.ceil(baseTemp + tempVariation + 3);
+      const minTemp = Math.ceil(baseTemp + tempVariation - 3);
+      
+      // Add some variation to precipitation
+      const precipVariation = Math.random() * basePrecip * 2;
+      
+      forecast.push({
+        date: date.toISOString().split('T')[0],
+        maxTemp: maxTemp,
+        minTemp: minTemp,
+        precipitation: Math.round(precipVariation * 10) / 10,
+        windSpeed: 12 + Math.floor(Math.random() * 8), // 12-20 km/h variation
+        condition: baseCondition
+      });
+    }
+    
+    return forecast;
+  }
+
   // Weather data helper function
   async function getWeatherData(latitude: number, longitude: number, month: number) {
     try {
@@ -205,7 +236,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       return {
-        temperature: Math.round(avgTemp),
+        temperature: Math.ceil(avgTemp),
         condition,
         precipitation: Math.round(avgPrecipitation * 10) / 10,
         humidity: 65, // Open-Meteo free tier doesn't include humidity, using reasonable default
@@ -223,14 +254,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const seasonalTemp = getSeasonalTemperature(month, latitude);
         const seasonalCondition = getSeasonalCondition(month, latitude);
         const seasonalPrecip = getSeasonalPrecipitation(month, latitude);
+        const fallbackForecast = generateFallbackForecast(month, latitude);
         
         return {
-          temperature: seasonalTemp,
+          temperature: Math.ceil(seasonalTemp),
           condition: seasonalCondition,
           precipitation: seasonalPrecip,
           humidity: 65,
           windSpeed: 15,
-          forecast: undefined // No detailed forecast when using fallback
+          forecast: fallbackForecast
         };
       }
       
