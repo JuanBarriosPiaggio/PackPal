@@ -189,16 +189,17 @@ export function PackingChecklist({ packingList, tripData, weatherData, onReset }
               const isChecked = checkedItems.has(item.id);
               const isCustom = item.id.startsWith('custom-');
               return (
-                <div 
+                <label 
                   key={item.id}
                   className={`checkbox-item flex items-center gap-3 p-3 rounded-md cursor-pointer ${isChecked ? 'checked' : ''}`}
-                  onClick={() => handleItemCheck(item.id, !isChecked)}
+                  htmlFor={`checkbox-${item.id}`}
                   data-testid={`${testIdPrefix}-${item.id}`}
                 >
                   <Checkbox 
+                    id={`checkbox-${item.id}`}
                     checked={isChecked}
                     onCheckedChange={(checked) => handleItemCheck(item.id, !!checked)}
-                    className="w-4 h-4"
+                    className="h-5 w-5 border-2 border-border bg-background data-[state=checked]:bg-primary data-[state=checked]:border-primary data-[state=checked]:text-primary-foreground"
                   />
                   <span className={`item-text flex-1 ${isChecked ? 'line-through text-muted-foreground' : ''}`}>
                     {item.name}
@@ -220,7 +221,7 @@ export function PackingChecklist({ packingList, tripData, weatherData, onReset }
                       </Button>
                     )}
                   </div>
-                </div>
+                </label>
               );
             })}
           </div>
