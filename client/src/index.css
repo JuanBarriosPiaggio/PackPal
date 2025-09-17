@@ -151,13 +151,28 @@
 
 /* Ensure checkboxes are square, not round like radio buttons */
 button[role="checkbox"] {
+  width: 16px !important;
+  height: 16px !important;
   border-radius: 4px !important;
   border: 2px solid hsl(var(--border)) !important;
+  background-color: hsl(var(--background)) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
 }
 
 button[role="checkbox"][data-state="checked"] {
   background-color: hsl(var(--primary)) !important;
   border-color: hsl(var(--primary)) !important;
+  color: hsl(var(--primary-foreground)) !important;
+}
+
+/* Ensure the checkbox icon is visible */
+button[role="checkbox"] svg {
+  width: 12px !important;
+  height: 12px !important;
+  color: currentColor !important;
 }
 
 .checkbox-item {
