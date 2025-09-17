@@ -68,6 +68,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   }
 
+  // Seasonal fallback data functions
+  function getSeasonalTemperature(month: number, latitude: number): number {
+    // Northern hemisphere seasonal averages
+    if (latitude >= 0) {
+      if (month >= 12 || month <= 2) return Math.max(5 - Math.abs(latitude - 45) / 5, -10); // Winter
+      if (month >= 3 && month <= 5) return 15 + Math.abs(latitude - 45) / 10; // Spring
+      if (month >= 6 && month <= 8) return 25 + Math.abs(latitude - 30) / 8; // Summer
+      if (month >= 9 && month <= 11) return 18 - Math.abs(latitude - 45) / 8; // Fall
+    } else {
+      // Southern hemisphere (seasons reversed)
+      if (month >= 6 && month <= 8) return Math.max(5 - Math.abs(latitude + 45) / 5, -10); // Winter
+      if (month >= 9 && month <= 11) return 15 + Math.abs(latitude + 45) / 10; // Spring
+      if (month >= 12 || month <= 2) return 25 + Math.abs(latitude + 30) / 8; // Summer
+      if (month >= 3 && month <= 5) return 18 - Math.abs(latitude + 45) / 8; // Fall
+    }
+    return 20; // Default
+  }
+
+  function getSeasonalCondition(month: number, latitude: number): string {
+    const temp = getSeasonalTemperature(month, latitude);
+    if (temp < 5) return "Cold";
+    if (temp > 25) return "Sunny";
+    return "Clear";
+  }
+
+  function getSeasonalPrecipitation(month: number, latitude: number): number {
+    // General precipitation patterns
+    if (Math.abs(latitude) > 60) return 3; // Higher latitudes tend to be wetter
+    if (Math.abs(latitude) < 30) return 1; // Tropical/desert regions vary
+    return 2; // Temperate regions
+  }
+
   // Weather data helper function
   async function getWeatherData(latitude: number, longitude: number, month: number) {
     try {
@@ -182,6 +214,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
     } catch (error) {
       console.error("Weather API error:", error);
+      
+      // Handle rate limiting (429) with fallback data
+      if (error instanceof Error && error.message.includes('429')) {
+        console.log("API rate limit exceeded, using fallback seasonal data");
+        
+        // Create fallback weather data based on season and location
+        const seasonalTemp = getSeasonalTemperature(month, latitude);
+        const seasonalCondition = getSeasonalCondition(month, latitude);
+        const seasonalPrecip = getSeasonalPrecipitation(month, latitude);
+        
+        return {
+          temperature: seasonalTemp,
+          condition: seasonalCondition,
+          precipitation: seasonalPrecip,
+          humidity: 65,
+          windSpeed: 15,
+          forecast: undefined // No detailed forecast when using fallback
+        };
+      }
+      
       throw new Error("Failed to fetch weather data");
     }
   }
