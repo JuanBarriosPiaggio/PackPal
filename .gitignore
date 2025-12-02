@@ -12,7 +12,7 @@ vite.config.ts.*
 .env.production
 
 # Docker
-.dockerignore
+# .dockerignore should be committed
 
 # Logs
 *.log
