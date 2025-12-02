@@ -12,19 +12,19 @@ interface SEOProps {
 }
 
 export function SEOHead({
-  title = "Pack4Trip - Smart Packing List Generator",
-  description = "Pack4Trip helps you create perfect packing lists for any destination. Generate personalized travel checklists based on weather conditions and trip type. Never forget essentials again!",
-  keywords = "pack4trip, packing list generator, travel packing, vacation checklist, trip packing, luggage planner, weather-based packing, travel essentials, packing assistant",
-  image = "/og-image.png",
-  url = typeof window !== 'undefined' ? window.location.href : '',
+  title = "Pack4Trip - Smart Packing List Generator | Free Travel Packing Assistant",
+  description = "Pack4Trip creates perfect packing lists for any destination! Generate personalized travel checklists based on weather conditions and trip type. Free AI-powered packing assistant for smart travelers. Never forget essentials again!",
+  keywords = "pack4trip, packing list generator, travel packing, vacation checklist, trip packing, luggage planner, weather-based packing, travel essentials, smart packing, travel planning, packing assistant, travel checklist, trip preparation",
+  image = "https://www.pack4trip.com/og-image.png",
+  url = typeof window !== 'undefined' ? window.location.href : 'https://www.pack4trip.com/',
   type = "website",
   structuredData = [],
   canonicalUrl
 }: SEOProps) {
   // Use pack4trip.com as the primary domain for SEO
   const baseUrl = typeof window !== 'undefined' 
-    ? (window.location.hostname.includes('replit') ? 'https://pack4trip.com' : `${window.location.protocol}//${window.location.host}`)
-    : 'https://pack4trip.com';
+    ? (window.location.hostname.includes('replit') || window.location.hostname.includes('railway') ? 'https://www.pack4trip.com' : `${window.location.protocol}//${window.location.host}`)
+    : 'https://www.pack4trip.com';
   
   const fullImageUrl = image.startsWith('http') ? image : `${baseUrl}${image}`;
   const fullUrl = url || `${baseUrl}${typeof window !== 'undefined' ? window.location.pathname : ''}`;
